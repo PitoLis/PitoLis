@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parent.parent
 ACTIVE_STYLE = "swiss"
 
 # ------------------------------------------------------------------ content --
-NAME = "Pito"
+NAME = "Luminis"
 TAGLINE = ["Machine vision engineer — I teach cameras to", "see, track and follow things in real time."]
 CHIPS = ["Computer Vision", "Embedded C", "Quant · Python", "Web3 · BNB Chain"]
 FOCUS = [
@@ -145,6 +145,14 @@ def frame(t, W, H, r):
             f'<rect x="0.5" y="0.5" width="{W - 1}" height="{H - 1}" rx="{r}" fill="none" stroke="{t["line"]}"/>')
 
 
+# rough advance widths (em) of a heavy grotesk, used to size giant display type
+_EM = dict(zip("abcdefghijklmnopqrstuvwxyz", [.58,.6,.54,.6,.57,.36,.6,.6,.27,.27,.56,.27,.9,.6,.6,.6,.6,.39,.53,.37,.6,.55,.8,.55,.55,.5]))
+
+
+def em_width(text):
+    return sum(_EM.get(c, 0.3 if c in ".,'" else 0.68) for c in text) - 0.05 * (len(text) - 1)
+
+
 # -------------------------------------------------------------------- heros --
 def hero_tracker(t):
     W, H = 1200, 380
@@ -164,7 +172,7 @@ def hero_tracker(t):
 <linearGradient id="scan" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{t['a1']}" stop-opacity="0"/><stop offset="1" stop-color="{t['a1']}" stop-opacity="0.2"/></linearGradient>
 {clip}<clipPath id="vf"><rect width="{pw}" height="{ph}" rx="14"/></clipPath>"""
     body = f"""<g clip-path="url(#frame)"><rect width="{W}" height="{H}" fill="{t['bg']}"/><circle cx="960" cy="190" r="340" fill="url(#glow)"/></g>{border}
-<text x="64" y="86" class="mono" font-size="15" fill="{t['a1']}">~/pito <tspan fill="{t['faint']}">$</tspan> <tspan fill="{t['muted']}">whoami</tspan><tspan>▍<animate attributeName="opacity" values="1;1;0;0" keyTimes="0;0.5;0.5;1" dur="1.1s" repeatCount="indefinite"/></tspan></text>
+<text x="64" y="86" class="mono" font-size="15" fill="{t['a1']}">~/{NAME.lower()} <tspan fill="{t['faint']}">$</tspan> <tspan fill="{t['muted']}">whoami</tspan><tspan>▍<animate attributeName="opacity" values="1;1;0;0" keyTimes="0;0.5;0.5;1" dur="1.1s" repeatCount="indefinite"/></tspan></text>
 <text x="60" y="166" class="sans" font-size="76" font-weight="800" letter-spacing="-2" fill="{t['text']}">Hi, I'm <tspan fill="{t['a1']}">{NAME}</tspan>.</text>
 <text x="64" y="214" class="sans" font-size="21" fill="{t['muted']}">{escape(TAGLINE[0])}</text>
 <text x="64" y="244" class="sans" font-size="21" fill="{t['muted']}">see, track and <tspan fill="{t['text']}" font-weight="600">follow</tspan> things in real time.</text>
@@ -220,7 +228,7 @@ def hero_terminal(t):
     body = f"""<g clip-path="url(#frame)"><rect width="{W}" height="{H}" fill="{t['panel']}"/>
 <rect width="{W}" height="44" fill="{t['bg']}"/><line x1="0" y1="44.5" x2="{W}" y2="44.5" stroke="{t['line']}"/>
 <circle cx="26" cy="22" r="6" fill="{t['faint']}"/><circle cx="46" cy="22" r="6" fill="{t['faint']}"/><circle cx="66" cy="22" r="6" fill="{t['faint']}"/>
-<text x="{W / 2}" y="27" text-anchor="middle" class="mono" font-size="13" fill="{t['muted']}">pito@github: ~ — zsh</text>
+<text x="{W / 2}" y="27" text-anchor="middle" class="mono" font-size="13" fill="{t['muted']}">{NAME.lower()}@github: ~ — zsh</text>
 {reticle}
 {''.join(rows)}</g>{border}"""
     return svg(W, H, f"{NAME} — machine vision engineer. Terminal-style intro.", body, f"{clip}")
@@ -305,6 +313,7 @@ def hero_blueprint(t):
 def hero_swiss(t):
     W, H = 1200, 420
     a, ln, mu = t["a1"], t["text"], t["muted"]
+    fs = min(250, int(660 / em_width(NAME + ".")))
     rows = [("Role", "Machine vision engineer"), ("Focus", "Vision · Embedded C · Quant · Web3"),
             ("Now", "Real-time tracking & follow"), ("Motto", "Ad astra per aspera")]
     info = []
@@ -318,7 +327,7 @@ def hero_swiss(t):
 <text x="56" y="40" class="sans" font-size="13" font-weight="600" fill="{ln}">PitoLis</text>
 <text x="600" y="40" text-anchor="middle" class="sans" font-size="13" fill="{mu}">Profile — Index</text>
 <text x="1144" y="40" text-anchor="end" class="sans" font-size="13" fill="{mu}">2026</text>
-<text x="44" y="330" class="sans" font-size="250" font-weight="800" letter-spacing="-14" fill="{ln}">{NAME}<tspan fill="{a}">.</tspan></text>
+<text x="44" y="{318 + fs * 0.05:.0f}" class="sans" font-size="{fs}" font-weight="800" letter-spacing="{-fs * 0.05:.1f}" fill="{ln}">{NAME}<tspan fill="{a}">.</tspan></text>
 {''.join(info)}
 <line x1="760" y1="346" x2="1144" y2="346" stroke="{t['line']}"/>
 <line x1="56" y1="380" x2="1144" y2="380" stroke="{ln}" stroke-width="2"/>
