@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 177" width="1200" height="177" role="img" aria-label="Focus areas: machine vision, embedded and robotics, markets, Web3">
+  <style>
+    .sans { font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif; }
+    .mono { font-family: 'JetBrains Mono', 'SF Mono', SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace; }
+  </style>
+  <g transform="translate(0.0,0.5)">
+    <rect x="0.5" width="287.0" height="175" rx="16" fill="#fbfaf7" stroke="#e4dfd3"/>
+    <text x="24" y="40" class="mono" font-size="13" fill="#b17d24">01</text>
+    <line x1="52" y1="35.5" x2="264.0" y2="35.5" stroke="#e4dfd3"/>
+    <text x="24" y="76" class="sans" font-size="21" font-weight="700" letter-spacing="-0.4" fill="#17171a">Machine Vision</text>
+    <text x="24" y="108" class="sans" font-size="15" fill="#6a6760">Object detection &amp; tracking,</text><text x="24" y="130" class="sans" font-size="15" fill="#6a6760">real-time edge deployment.</text>
+  </g>
+  <g transform="translate(304.0,0.5)">
+    <rect x="0.5" width="287.0" height="175" rx="16" fill="#fbfaf7" stroke="#e4dfd3"/>
+    <text x="24" y="40" class="mono" font-size="13" fill="#b17d24">02</text>
+    <line x1="52" y1="35.5" x2="264.0" y2="35.5" stroke="#e4dfd3"/>
+    <text x="24" y="76" class="sans" font-size="21" font-weight="700" letter-spacing="-0.4" fill="#17171a">Embedded &amp; Robotics</text>
+    <text x="24" y="108" class="sans" font-size="15" fill="#6a6760">C on the metal — target</text><text x="24" y="130" class="sans" font-size="15" fill="#6a6760">tracking &amp; motion control.</text>
+  </g>
+  <g transform="translate(608.0,0.5)">
+    <rect x="0.5" width="287.0" height="175" rx="16" fill="#fbfaf7" stroke="#e4dfd3"/>
+    <text x="24" y="40" class="mono" font-size="13" fill="#b17d24">03</text>
+    <line x1="52" y1="35.5" x2="264.0" y2="35.5" stroke="#e4dfd3"/>
+    <text x="24" y="76" class="sans" font-size="21" font-weight="700" letter-spacing="-0.4" fill="#17171a">Markets</text>
+    <text x="24" y="108" class="sans" font-size="15" fill="#6a6760">Python quant scanners that</text><text x="24" y="130" class="sans" font-size="15" fill="#6a6760">hunt long-side setups.</text>
+  </g>
+  <g transform="translate(912.0,0.5)">
+    <rect x="0.5" width="287.0" height="175" rx="16" fill="#fbfaf7" stroke="#e4dfd3"/>
+    <text x="24" y="40" class="mono" font-size="13" fill="#b17d24">04</text>
+    <line x1="52" y1="35.5" x2="264.0" y2="35.5" stroke="#e4dfd3"/>
+    <text x="24" y="76" class="sans" font-size="21" font-weight="700" letter-spacing="-0.4" fill="#17171a">Web3</text>
+    <text x="24" y="108" class="sans" font-size="15" fill="#6a6760">Solidity, BNB Chain &amp; AI</text><text x="24" y="130" class="sans" font-size="15" fill="#6a6760">agents on-chain.</text>
+  </g>
+</svg>
