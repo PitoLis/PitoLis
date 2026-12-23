@@ -426,29 +426,28 @@ SF = "-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', Inter,
 GLASS_STYLE_TAG = f"<style>.sf{{font-family:{SF};}}.mono{{font-family:{MONO};}}</style>"
 
 GLASS = {
+    # monochrome graphite / silver glass, single accent (system blue)
     "dark": dict(
-        base=("#060814", "#120a2a"), dots=("#ffffff", "0.09"), rings=("#ffffff", "0.10"),
-        orbs=[(170, 70, 360, "#2563eb", "0.95"), (620, 470, 380, "#7c3aed", "0.95"), (1090, 30, 330, "#f43f5e", "0.85"),
-              (1010, 420, 300, "#06b6d4", "0.85"), (430, 190, 220, "#0ea5e9", "0.45")],
-        tint="0.07", chip="0.10", shadow="0.55", hair=None,
-        text="#ffffff", muted=("#ffffff", "0.68"), link="#64d2ff", live="#30d158",
-        card_base=("#0a0c18", "0.72"), orb_op="0.9",
-        hue=dict(blue="#2563eb", cyan="#06b6d4", teal="#14b8a6", green="#22c55e", violet="#7c3aed",
-                 pink="#ec4899", coral="#f43f5e", amber="#f59e0b", indigo="#4f46e5"),
+        base=("#08080a", "#17171b"), dots=("#ffffff", "0.08"), rings=("#ffffff", "0.10"),
+        orbs=[(160, 60, 380, "#ffffff", "0.20"), (640, 480, 400, "#8e8e93", "0.30"), (1100, 20, 340, "#ffffff", "0.16"),
+              (1010, 430, 300, "#636366", "0.40"), (430, 190, 220, "#ffffff", "0.06")],
+        tint="0.06", chip="0.10", shadow="0.55", hair=None,
+        text="#ffffff", muted=("#ebebf5", "0.62"), link="#409cff", live="#409cff",
+        card_base=("#1c1c1e", "0.62"), orb_op="0.28", lang="#8e8e93",
+        hue=dict(hi="#ffffff", lo="#8e8e93"),
     ),
     "light": dict(
-        base=("#eef1ff", "#fff0f6"), dots=("#1e1b4b", "0.08"), rings=("#312e81", "0.10"),
-        orbs=[(170, 70, 360, "#60a5fa", "0.85"), (620, 470, 380, "#a78bfa", "0.85"), (1090, 30, 330, "#fb7185", "0.75"),
-              (1010, 420, 300, "#22d3ee", "0.75"), (430, 190, 220, "#38bdf8", "0.40")],
-        tint="0.34", chip="0.45", shadow="0.16", hair="0.07",
-        text="#0b0b12", muted=("#3c3c43", "0.80"), link="#007aff", live="#28a745",
-        card_base=("#ffffff", "0.55"), orb_op="0.55",
-        hue=dict(blue="#60a5fa", cyan="#22d3ee", teal="#2dd4bf", green="#4ade80", violet="#a78bfa",
-                 pink="#f472b6", coral="#fb7185", amber="#fbbf24", indigo="#818cf8"),
+        base=("#f5f5f7", "#e3e3e8"), dots=("#1d1d1f", "0.07"), rings=("#1d1d1f", "0.09"),
+        orbs=[(160, 60, 380, "#ffffff", "0.95"), (640, 480, 400, "#c7c7cc", "0.75"), (1100, 20, 340, "#ffffff", "0.85"),
+              (1010, 430, 300, "#aeaeb2", "0.60"), (430, 190, 220, "#d1d1d6", "0.50")],
+        tint="0.30", chip="0.50", shadow="0.14", hair="0.07",
+        text="#1d1d1f", muted=("#3c3c43", "0.78"), link="#007aff", live="#007aff",
+        card_base=("#ffffff", "0.55"), orb_op="0.9", lang="#8e8e93",
+        hue=dict(hi="#ffffff", lo="#c7c7cc"),
     ),
 }
-FOCUS_HUES = [("blue", "cyan"), ("teal", "green"), ("violet", "indigo"), ("coral", "amber")]
-PROJECT_HUES = dict(vision=("blue", "cyan"), longscan=("violet", "indigo"), gang=("coral", "amber"), desk=("teal", "violet"))
+FOCUS_HUES = [("hi", "lo")] * 4
+PROJECT_HUES = dict(vision=("hi", "lo"), longscan=("hi", "lo"), gang=("hi", "lo"), desk=("hi", "lo"))
 GP = 12  # outer padding reserved for drop shadows
 GPB = 30  # extra bottom padding (shadow falls downwards)
 
@@ -507,7 +506,8 @@ def g_capsule(g, x, y, label, size=13.5, h=32, dot=None, mono=False):
          f'dur="2s" repeatCount="indefinite"/></circle>') if dot else ""
     return (f'<g transform="translate({x:.1f},{y})"><rect width="{w:.1f}" height="{h}" rx="{h / 2}" fill="#fff" fill-opacity="{g["chip"]}"/>'
             f'<rect x="0.6" y="0.6" width="{w - 1.2:.1f}" height="{h - 1.2}" rx="{h / 2 - 0.6}" fill="none" stroke="url(#rim)" stroke-width="1.2"/>'
-            f'{d}<text x="{tx:.1f}" y="{h / 2 + size * 0.36:.1f}" text-anchor="middle" class="{"mono" if mono else "sf"}" '
+            + (f'<rect x="-0.4" y="-0.4" width="{w + 0.8:.1f}" height="{h + 0.8}" rx="{h / 2 + 0.4}" fill="none" stroke="#000" stroke-opacity="{g["hair"]}"/>' if g["hair"] else "")
+            + f'{d}<text x="{tx:.1f}" y="{h / 2 + size * 0.36:.1f}" text-anchor="middle" class="{"mono" if mono else "sf"}" '
             f'font-size="{size}" font-weight="500" fill="{g["text"]}">{escape(label)}</text></g>'), w
 
 
@@ -582,8 +582,8 @@ def hero_glass(g):
     <circle r="88" fill="#fff" fill-opacity="0.07"/><circle r="88" fill="url(#lensvig)"/><circle r="88" fill="url(#lensspec)"/>
   </g>
   <circle r="87" fill="none" stroke="url(#rim)" stroke-width="2"/>
-  <circle r="85" fill="none" stroke="#64d2ff" stroke-opacity="0.25" transform="translate(-1 0)"/>
-  <circle r="85" fill="none" stroke="#ff375f" stroke-opacity="0.18" transform="translate(1 1)"/>
+  <circle r="85" fill="none" stroke="#fff" stroke-opacity="0.22" transform="translate(-1 0)"/>
+  <circle r="85" fill="none" stroke="#000" stroke-opacity="0.10" transform="translate(1 1)"/>
 </g>"""
 
     body = f"""<rect x="{x0 + 14}" y="{y0 + 10}" width="{w0 - 28}" height="{h0 - 14}" rx="{r0}" fill="#000" fill-opacity="{g['shadow']}" filter="url(#shadow)"/>
@@ -640,13 +640,13 @@ def card_glass(g, p, idx):
 {num}{tag}
 <text x="{x + 26}" y="{y + 78}" class="sf" font-size="24" font-weight="650" letter-spacing="-0.5" fill="{g['text']}">{escape(p['short'])}</text>
 {desc}
-<circle cx="{x + 32}" cy="{y + h - 28}" r="5.5" fill="{p['color']}"/>
+<circle cx="{x + 32}" cy="{y + h - 28}" r="5" fill="{g['lang']}"/>
 <text x="{x + 45}" y="{y + h - 23.5}" class="sf" font-size="13.5" {g_text_muted(g)}>{p['lang']}</text>
 <text x="{x + w - 26}" y="{y + h - 23.5}" text-anchor="end" class="sf" font-size="14" font-weight="600" fill="{g['link']}">View repository ›</text>"""
     return g_svg(W, H, f"{p['name']} — {' '.join(p['desc'])}", g_common_defs(g) + d, body)
 
 
-STYLES["glass"] = dict(label="Liquid Glass", snake=("#0a84ff", "#161b22,#0b2a4d,#0d4a8a,#1f6fd1,#0a84ff", "#007aff", "#ebedf0,#cfe3ff,#8fc1ff,#4a9bff,#0062cc"))
+STYLES["glass"] = dict(label="Liquid Glass · Graphite", snake=("#f5f5f7", "#161b22,#2c2c2e,#48484a,#8e8e93,#f5f5f7", "#1d1d1f", "#ebedf0,#d1d1d6,#aeaeb2,#636366,#1d1d1f"))
 
 
 # --------------------------------------------------------------------- main --
