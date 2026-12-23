@@ -13,7 +13,7 @@ from pathlib import Path
 from xml.sax.saxutils import escape
 
 ROOT = Path(__file__).resolve().parent.parent
-ACTIVE_STYLE = "swiss"
+ACTIVE_STYLE = "glass"
 
 # ------------------------------------------------------------------ content --
 NAME = "Luminis"
@@ -418,11 +418,249 @@ def card(t, s, p, idx):
     return svg(W, H, f"{p['name']} — {' '.join(p['desc'])}", body, d)
 
 
+# ============================================================ liquid glass --
+# Apple "Liquid Glass"-inspired style: frosted, saturated backdrop blur, edge
+# refraction (magnified backdrop on the rim), specular rim light, top sheen and
+# a clear magnifying lens drifting over the wallpaper.
+SF = "-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', Inter, 'Segoe UI Variable Display', 'Segoe UI', 'Helvetica Neue', Arial, sans-serif"
+GLASS_STYLE_TAG = f"<style>.sf{{font-family:{SF};}}.mono{{font-family:{MONO};}}</style>"
+
+GLASS = {
+    "dark": dict(
+        base=("#060814", "#120a2a"), dots=("#ffffff", "0.09"), rings=("#ffffff", "0.10"),
+        orbs=[(170, 70, 360, "#2563eb", "0.95"), (620, 470, 380, "#7c3aed", "0.95"), (1090, 30, 330, "#f43f5e", "0.85"),
+              (1010, 420, 300, "#06b6d4", "0.85"), (430, 190, 220, "#0ea5e9", "0.45")],
+        tint="0.07", chip="0.10", shadow="0.55", hair=None,
+        text="#ffffff", muted=("#ffffff", "0.68"), link="#64d2ff", live="#30d158",
+        card_base=("#0a0c18", "0.72"), orb_op="0.9",
+        hue=dict(blue="#2563eb", cyan="#06b6d4", teal="#14b8a6", green="#22c55e", violet="#7c3aed",
+                 pink="#ec4899", coral="#f43f5e", amber="#f59e0b", indigo="#4f46e5"),
+    ),
+    "light": dict(
+        base=("#eef1ff", "#fff0f6"), dots=("#1e1b4b", "0.08"), rings=("#312e81", "0.10"),
+        orbs=[(170, 70, 360, "#60a5fa", "0.85"), (620, 470, 380, "#a78bfa", "0.85"), (1090, 30, 330, "#fb7185", "0.75"),
+              (1010, 420, 300, "#22d3ee", "0.75"), (430, 190, 220, "#38bdf8", "0.40")],
+        tint="0.34", chip="0.45", shadow="0.16", hair="0.07",
+        text="#0b0b12", muted=("#3c3c43", "0.80"), link="#007aff", live="#28a745",
+        card_base=("#ffffff", "0.55"), orb_op="0.55",
+        hue=dict(blue="#60a5fa", cyan="#22d3ee", teal="#2dd4bf", green="#4ade80", violet="#a78bfa",
+                 pink="#f472b6", coral="#fb7185", amber="#fbbf24", indigo="#818cf8"),
+    ),
+}
+FOCUS_HUES = [("blue", "cyan"), ("teal", "green"), ("violet", "indigo"), ("coral", "amber")]
+PROJECT_HUES = dict(vision=("blue", "cyan"), longscan=("violet", "indigo"), gang=("coral", "amber"), desk=("teal", "violet"))
+GP = 12  # outer padding reserved for drop shadows
+GPB = 30  # extra bottom padding (shadow falls downwards)
+
+
+def g_svg(w, h, label, defs, body):
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" '
+            f'role="img" aria-label="{escape(label)}">\n{GLASS_STYLE_TAG}\n<defs>{defs}</defs>\n{body}\n</svg>\n')
+
+
+def g_common_defs(g):
+    return (f'<filter id="shadow" x="-20%" y="-30%" width="140%" height="170%"><feGaussianBlur stdDeviation="10"/></filter>'
+            f'<filter id="mblur" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="7"/></filter>'
+            f'<linearGradient id="sheen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.22"/>'
+            f'<stop offset="0.42" stop-color="#fff" stop-opacity="0.04"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>'
+            f'<linearGradient id="rim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.95"/>'
+            f'<stop offset="0.3" stop-color="#fff" stop-opacity="0.18"/><stop offset="0.62" stop-color="#fff" stop-opacity="0.06"/>'
+            f'<stop offset="1" stop-color="#fff" stop-opacity="0.6"/></linearGradient>')
+
+
+def g_frame(uid, g, x, y, w, h, r, fill_body, shadow=True):
+    """A glass slab: drop shadow, clipped body (backdrop), tint, sheen, rim light."""
+    hair = (f'<rect x="{x - 0.5}" y="{y - 0.5}" width="{w + 1}" height="{h + 1}" rx="{r + 0.5}" fill="none" '
+            f'stroke="#000" stroke-opacity="{g["hair"]}"/>') if g["hair"] else ""
+    sh = (f'<rect x="{x + 10}" y="{y + 8}" width="{w - 20}" height="{h - 14}" rx="{r}" fill="#000" '
+          f'fill-opacity="{g["shadow"]}" filter="url(#shadow)"/>') if shadow else ""
+    return f"""{sh}
+<clipPath id="c{uid}"><rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{r}"/></clipPath>
+<g clip-path="url(#c{uid})">{fill_body}
+  <rect x="{x}" y="{y}" width="{w}" height="{h}" fill="#fff" fill-opacity="{g['tint']}"/>
+  <rect x="{x}" y="{y}" width="{w}" height="{h * 0.6:.1f}" fill="url(#sheen)"/>
+</g>
+{hair}<rect x="{x + 0.75}" y="{y + 0.75}" width="{w - 1.5}" height="{h - 1.5}" rx="{r - 0.75}" fill="none" stroke="url(#rim)" stroke-width="1.5"/>
+<rect x="{x + 2.5}" y="{y + 2.5}" width="{w - 5}" height="{h - 5}" rx="{max(r - 2.5, 0)}" fill="none" stroke="#fff" stroke-opacity="0.08"/>"""
+
+
+def g_backdrop_glass(uid, g, x, y, w, h, r, frost=22, mag=1.05, edge_mag=1.16):
+    """Glass that refracts the shared #bg wallpaper (frosted body + magnified rim)."""
+    cx, cy = x + w / 2, y + h / 2
+    body = (f'<use href="#bg" filter="url(#frost)" transform="translate({cx} {cy}) scale({mag}) translate({-cx} {-cy})"/>'
+            f'<g mask="url(#m{uid})"><use href="#bg" filter="url(#soft)" '
+            f'transform="translate({cx} {cy}) scale({edge_mag}) translate({-cx} {-cy})"/></g>')
+    mask = (f'<mask id="m{uid}" maskUnits="userSpaceOnUse" x="{x - 20}" y="{y - 20}" width="{w + 40}" height="{h + 40}">'
+            f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{r}" fill="none" stroke="#fff" stroke-width="22" filter="url(#mblur)"/></mask>')
+    return mask + g_frame(uid, g, x, y, w, h, r, body)
+
+
+def g_text_muted(g):
+    return f'fill="{g["muted"][0]}" fill-opacity="{g["muted"][1]}"'
+
+
+def g_capsule(g, x, y, label, size=13.5, h=32, dot=None, mono=False):
+    cw = (0.6 if mono else 0.56) * size
+    w = 26 + len(label) * cw + (16 if dot else 0)
+    tx = w / 2 + (8 if dot else 0)
+    d = (f'<circle cx="16" cy="{h / 2}" r="4" fill="{dot}"><animate attributeName="opacity" values="1;0.35;1" '
+         f'dur="2s" repeatCount="indefinite"/></circle>') if dot else ""
+    return (f'<g transform="translate({x:.1f},{y})"><rect width="{w:.1f}" height="{h}" rx="{h / 2}" fill="#fff" fill-opacity="{g["chip"]}"/>'
+            f'<rect x="0.6" y="0.6" width="{w - 1.2:.1f}" height="{h - 1.2}" rx="{h / 2 - 0.6}" fill="none" stroke="url(#rim)" stroke-width="1.2"/>'
+            f'{d}<text x="{tx:.1f}" y="{h / 2 + size * 0.36:.1f}" text-anchor="middle" class="{"mono" if mono else "sf"}" '
+            f'font-size="{size}" font-weight="500" fill="{g["text"]}">{escape(label)}</text></g>'), w
+
+
+def hero_glass(g):
+    W, H = 1200, 430
+    x0, y0, w0, h0, r0 = GP, GP, W - 2 * GP, H - GP - GPB, 30
+    dots = "".join(f'<circle cx="{x}" cy="{y}" r="1.2"/>' for x in range(x0 + 14, x0 + w0, 28) for y in range(y0 + 14, y0 + h0, 28))
+    rcx, rcy = x0 + 930, y0 + 200
+    rings = "".join(f'<circle cx="{rcx}" cy="{rcy}" r="{r}"/>' for r in (50, 100, 150, 200, 250))
+    orbs, odefs = [], []
+    for i, (ox, oy, rr, col, op) in enumerate(g["orbs"]):
+        odefs.append(f'<radialGradient id="o{i}"><stop offset="0" stop-color="{col}" stop-opacity="{op}"/>'
+                     f'<stop offset="1" stop-color="{col}" stop-opacity="0"/></radialGradient>')
+        orbs.append(f'<circle cx="{x0 + ox}" cy="{y0 + oy}" r="{rr}" fill="url(#o{i})"/>')
+    bg = f"""<g id="bg">
+  <rect x="{x0}" y="{y0}" width="{w0}" height="{h0}" fill="url(#base)"/>
+  {''.join(orbs)}
+  <g fill="{g['dots'][0]}" fill-opacity="{g['dots'][1]}">{dots}</g>
+  <g fill="none" stroke="{g['rings'][0]}" stroke-opacity="{g['rings'][1]}">{rings}
+    <line x1="{rcx - 270}" y1="{rcy}" x2="{rcx + 270}" y2="{rcy}"/><line x1="{rcx}" y1="{rcy - 270}" x2="{rcx}" y2="{rcy + 270}"/></g>
+</g>"""
+    defs = (g_common_defs(g) + "".join(odefs) +
+            f'<linearGradient id="base" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="{g["base"][0]}"/><stop offset="1" stop-color="{g["base"][1]}"/></linearGradient>'
+            f'<filter id="frost" x="0" y="0" width="1" height="1" filterUnits="objectBoundingBox" color-interpolation-filters="sRGB">'
+            f'<feGaussianBlur stdDeviation="22"/><feColorMatrix type="saturate" values="1.8"/></filter>'
+            f'<filter id="soft" x="0" y="0" width="1" height="1" filterUnits="objectBoundingBox" color-interpolation-filters="sRGB">'
+            f'<feGaussianBlur stdDeviation="3"/><feColorMatrix type="saturate" values="1.5"/></filter>'
+            f'<clipPath id="wall"><rect x="{x0}" y="{y0}" width="{w0}" height="{h0}" rx="{r0}"/></clipPath>'
+            f'<clipPath id="lensclip"><circle r="88"/></clipPath>'
+            f'<radialGradient id="lensvig"><stop offset="0.82" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.12"/></radialGradient>'
+            f'<radialGradient id="lensspec" cx="0.32" cy="0.22" r="0.5"><stop offset="0" stop-color="#fff" stop-opacity="0.45"/><stop offset="0.6" stop-color="#fff" stop-opacity="0.06"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>'
+            f'<linearGradient id="sweep" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/>'
+            f'<stop offset="0.5" stop-color="#fff" stop-opacity="0.16"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>'
+            + bg)
+
+    # main panel
+    px, py, pw, ph, pr = x0 + 40, y0 + 40, 650, h0 - 80, 34
+    panel = g_backdrop_glass("p", g, px, py, pw, ph, pr)
+    pill, _ = g_capsule(g, px + 34, py + 34, "github.com/PitoLis", size=13, h=30, dot=g["live"])
+    chips, cx = [], px + 34
+    for c in CHIPS:
+        s, w = g_capsule(g, cx, py + ph - 62, c, size=13.5, h=34)
+        chips.append(s)
+        cx += w + 10
+    sweep = (f'<g clip-path="url(#cp)"><rect x="{px - 260}" y="{py}" width="220" height="{ph}" fill="url(#sweep)" transform="skewX(-18)">'
+             f'<animateTransform attributeName="transform" type="translate" values="0 0;{pw + 420} 0;{pw + 420} 0" keyTimes="0;0.45;1" '
+             f'dur="8s" repeatCount="indefinite" additive="sum"/></rect></g>')
+    text = f"""<text x="{px + 32}" y="{py + 160}" class="sf" font-size="108" font-weight="700" letter-spacing="-4" fill="{g['text']}">{NAME}</text>
+<text x="{px + 36}" y="{py + 200}" class="sf" font-size="19" {g_text_muted(g)}>{escape(TAGLINE[0])}</text>
+<text x="{px + 36}" y="{py + 226}" class="sf" font-size="19" {g_text_muted(g)}>{escape(TAGLINE[1])}</text>"""
+
+    # small status capsules (frosted)
+    st1 = g_backdrop_glass("s1", g, x0 + w0 - 250, y0 + 36, 214, 40, 20, mag=1.0)
+    st1_txt = (f'<circle cx="{x0 + w0 - 228}" cy="{y0 + 56}" r="4" fill="{g["live"]}"><animate attributeName="opacity" values="1;0.35;1" dur="1.6s" repeatCount="indefinite"/></circle>'
+               f'<text x="{x0 + w0 - 214}" y="{y0 + 61}" class="mono" font-size="12.5" fill="{g["text"]}">TRACKING · 60 FPS</text>')
+    st2 = g_backdrop_glass("s2", g, x0 + w0 - 196, y0 + h0 - 76, 160, 40, 20, mag=1.0)
+    st2_txt = f'<text x="{x0 + w0 - 116}" y="{y0 + h0 - 51}" text-anchor="middle" class="mono" font-size="12.5" fill="{g["text"]}">lens · 1.35×</text>'
+
+    # drifting magnifier lens (clear glass, no blur)
+    s = 1.35
+    path = [(x0 + 900, y0 + 150), (x0 + 1030, y0 + 220), (x0 + 940, y0 + 290), (x0 + 820, y0 + 215), (x0 + 900, y0 + 150)]
+    n = len(path) - 1
+    kt = ";".join(f"{i / n:.3f}" for i in range(n + 1))
+    ks = ";".join(["0.45 0 0.55 1"] * n)
+    v_out = ";".join(f"{x} {y}" for x, y in path)
+    v_in = ";".join(f"{-s * x:.1f} {-s * y:.1f}" for x, y in path)
+    anim = f'keyTimes="{kt}" calcMode="spline" keySplines="{ks}" dur="14s" repeatCount="indefinite"'
+    lens = f"""<g><animateTransform attributeName="transform" type="translate" values="{v_out}" {anim}/>
+  <circle r="88" cy="16" fill="#000" fill-opacity="{g['shadow']}" filter="url(#shadow)"/>
+  <g clip-path="url(#lensclip)">
+    <g><animateTransform attributeName="transform" type="translate" values="{v_in}" {anim}/><g transform="scale({s})"><use href="#bg"/></g></g>
+    <circle r="88" fill="#fff" fill-opacity="0.07"/><circle r="88" fill="url(#lensvig)"/><circle r="88" fill="url(#lensspec)"/>
+  </g>
+  <circle r="87" fill="none" stroke="url(#rim)" stroke-width="2"/>
+  <circle r="85" fill="none" stroke="#64d2ff" stroke-opacity="0.25" transform="translate(-1 0)"/>
+  <circle r="85" fill="none" stroke="#ff375f" stroke-opacity="0.18" transform="translate(1 1)"/>
+</g>"""
+
+    body = f"""<rect x="{x0 + 14}" y="{y0 + 10}" width="{w0 - 28}" height="{h0 - 14}" rx="{r0}" fill="#000" fill-opacity="{g['shadow']}" filter="url(#shadow)"/>
+<g clip-path="url(#wall)">
+  <use href="#bg"/>
+  {lens}
+  {st1}{st1_txt}{st2}{st2_txt}
+  {panel}
+  <clipPath id="cp"><rect x="{px}" y="{py}" width="{pw}" height="{ph}" rx="{pr}"/></clipPath>{sweep}
+  {pill}{text}{''.join(chips)}
+</g>
+{'<rect x="%s" y="%s" width="%s" height="%s" rx="%s" fill="none" stroke="#000" stroke-opacity="%s"/>' % (x0 - .5, y0 - .5, w0 + 1, h0 + 1, r0, g['hair']) if g['hair'] else ''}"""
+    return g_svg(W, H, f"{NAME} — machine vision engineer. Liquid glass banner.", defs, body)
+
+
+def g_orb_fill(uid, g, x, y, w, h, hues):
+    c1, c2 = g["hue"][hues[0]], g["hue"][hues[1]]
+    op = g["orb_op"]
+    defs = (f'<radialGradient id="a{uid}"><stop offset="0" stop-color="{c1}" stop-opacity="{op}"/><stop offset="1" stop-color="{c1}" stop-opacity="0"/></radialGradient>'
+            f'<radialGradient id="b{uid}"><stop offset="0" stop-color="{c2}" stop-opacity="{op}"/><stop offset="1" stop-color="{c2}" stop-opacity="0"/></radialGradient>')
+    body = (f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="{g["card_base"][0]}" fill-opacity="{g["card_base"][1]}"/>'
+            f'<circle cx="{x + w * 0.12:.1f}" cy="{y + h * 0.05:.1f}" r="{max(w, h) * 0.55:.1f}" fill="url(#a{uid})"/>'
+            f'<circle cx="{x + w * 0.95:.1f}" cy="{y + h * 1.0:.1f}" r="{max(w, h) * 0.6:.1f}" fill="url(#b{uid})"/>')
+    return defs, body
+
+
+def focus_glass(g):
+    W, H = 1200, 176 + GP + GPB
+    gap = 16
+    cw = (W - 2 * GP - 3 * gap) / 4
+    defs, body = [g_common_defs(g)], []
+    for i, (title, lines) in enumerate(FOCUS):
+        x, y, h = GP + i * (cw + gap), GP, 176
+        d, fill = g_orb_fill(f"f{i}", g, x, y, cw, h, FOCUS_HUES[i])
+        defs.append(d)
+        body.append(g_frame(f"f{i}", g, x, y, cw, h, 26, fill))
+        cap, _ = g_capsule(g, x + 22, y + 22, f"{i + 1:02d}", size=12, h=26, mono=True)
+        desc = "".join(f'<text x="{x + 24:.1f}" y="{y + 118 + j * 22}" class="sf" font-size="14.5" {g_text_muted(g)}>{escape(l)}</text>'
+                       for j, l in enumerate(lines))
+        body.append(f'{cap}<text x="{x + 24:.1f}" y="{y + 88}" class="sf" font-size="21" font-weight="650" letter-spacing="-0.4" fill="{g["text"]}">{escape(title)}</text>{desc}')
+    return g_svg(W, H, "Focus: machine vision, embedded & robotics, markets, Web3", "".join(defs), "\n".join(body))
+
+
+def card_glass(g, p, idx):
+    W, H = 600, 184 + GP + GPB
+    x, y, w, h = GP, GP, W - 2 * GP, 184
+    d, fill = g_orb_fill("c", g, x, y, w, h, PROJECT_HUES[p["slug"]])
+    num, _ = g_capsule(g, x + 24, y + 22, f"{idx:02d}", size=12, h=26, mono=True)
+    tag_w = 26 + len(p["tag"]) * 0.56 * 12.5
+    tag, _ = g_capsule(g, x + w - 24 - tag_w, y + 22, p["tag"], size=12.5, h=26)
+    desc = "".join(f'<text x="{x + 26}" y="{y + 106 + j * 23}" class="sf" font-size="15.5" {g_text_muted(g)}>{escape(l)}</text>'
+                   for j, l in enumerate(p["desc"]))
+    body = f"""{g_frame("c", g, x, y, w, h, 28, fill)}
+{num}{tag}
+<text x="{x + 26}" y="{y + 78}" class="sf" font-size="24" font-weight="650" letter-spacing="-0.5" fill="{g['text']}">{escape(p['short'])}</text>
+{desc}
+<circle cx="{x + 32}" cy="{y + h - 28}" r="5.5" fill="{p['color']}"/>
+<text x="{x + 45}" y="{y + h - 23.5}" class="sf" font-size="13.5" {g_text_muted(g)}>{p['lang']}</text>
+<text x="{x + w - 26}" y="{y + h - 23.5}" text-anchor="end" class="sf" font-size="14" font-weight="600" fill="{g['link']}">View repository ›</text>"""
+    return g_svg(W, H, f"{p['name']} — {' '.join(p['desc'])}", g_common_defs(g) + d, body)
+
+
+STYLES["glass"] = dict(label="Liquid Glass", snake=("#0a84ff", "#161b22,#0b2a4d,#0d4a8a,#1f6fd1,#0a84ff", "#007aff", "#ebedf0,#cfe3ff,#8fc1ff,#4a9bff,#0062cc"))
+
+
 # --------------------------------------------------------------------- main --
 def build(style, out: Path):
     s = STYLES[style]
     out.mkdir(parents=True, exist_ok=True)
     for mode in ("dark", "light"):
+        if style == "glass":
+            g = GLASS[mode]
+            (out / f"hero-{mode}.svg").write_text(hero_glass(g))
+            (out / f"focus-{mode}.svg").write_text(focus_glass(g))
+            for i, p in enumerate(PROJECTS, 1):
+                (out / f"card-{p['slug']}-{mode}.svg").write_text(card_glass(g, p, i))
+            continue
         t = s[mode]
         (out / f"hero-{mode}.svg").write_text(HEROS[style](t))
         (out / f"focus-{mode}.svg").write_text(focus(t, s))

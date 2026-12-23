@@ -1,13 +1,18 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 184" width="600" height="184" role="img" aria-label="gang-launchpad — Agent-only launchpad on BNB Chain — bonding curve gated by Agent ID.">
-<style>.sans{font-family:Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif;}.mono{font-family:'JetBrains Mono', 'SF Mono', SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;}</style>
-<defs></defs>
-<rect width="600" height="184" fill="#0a0a0a"/><rect x="0" y="0" width="600" height="3" fill="#f5f5f5"/>
-<text x="32" y="44" class="mono" font-size="12.5" letter-spacing="0.5" fill="#ff453a">(03)</text>
-<g transform="translate(521.2,28)"><rect x="0.5" y="0.5" width="45.8" height="21" rx="0" fill="none" stroke="#2a2a2a"/>
-<text x="23.4" y="15" text-anchor="middle" class="mono" font-size="11" letter-spacing="0.6" fill="#9a9a9a">web3</text></g>
-<text x="32" y="76" class="sans" font-size="24" font-weight="700" letter-spacing="-0.5" fill="#f5f5f5">gang-launchpad</text>
-<text x="32" y="104" class="sans" font-size="16" fill="#9a9a9a">Agent-only launchpad on BNB Chain —</text><text x="32" y="128" class="sans" font-size="16" fill="#9a9a9a">bonding curve gated by Agent ID.</text>
-<circle cx="38" cy="154" r="5.5" fill="#AA6746"/>
-<text x="52" y="158.5" class="mono" font-size="12.5" fill="#9a9a9a">Solidity</text>
-<text x="568" y="158.5" text-anchor="end" class="mono" font-size="12.5" fill="#ff453a">Repository →</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 226" width="600" height="226" role="img" aria-label="gang-launchpad — Agent-only launchpad on BNB Chain — bonding curve gated by Agent ID.">
+<style>.sf{font-family:-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', Inter, 'Segoe UI Variable Display', 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;}.mono{font-family:'JetBrains Mono', 'SF Mono', SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;}</style>
+<defs><filter id="shadow" x="-20%" y="-30%" width="140%" height="170%"><feGaussianBlur stdDeviation="10"/></filter><filter id="mblur" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="7"/></filter><linearGradient id="sheen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.22"/><stop offset="0.42" stop-color="#fff" stop-opacity="0.04"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><linearGradient id="rim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.95"/><stop offset="0.3" stop-color="#fff" stop-opacity="0.18"/><stop offset="0.62" stop-color="#fff" stop-opacity="0.06"/><stop offset="1" stop-color="#fff" stop-opacity="0.6"/></linearGradient><radialGradient id="ac"><stop offset="0" stop-color="#f43f5e" stop-opacity="0.9"/><stop offset="1" stop-color="#f43f5e" stop-opacity="0"/></radialGradient><radialGradient id="bc"><stop offset="0" stop-color="#f59e0b" stop-opacity="0.9"/><stop offset="1" stop-color="#f59e0b" stop-opacity="0"/></radialGradient></defs>
+<rect x="22" y="20" width="556" height="170" rx="28" fill="#000" fill-opacity="0.55" filter="url(#shadow)"/>
+<clipPath id="cc"><rect x="12" y="12" width="576" height="184" rx="28"/></clipPath>
+<g clip-path="url(#cc)"><rect x="12" y="12" width="576" height="184" fill="#0a0c18" fill-opacity="0.72"/><circle cx="81.1" cy="21.2" r="316.8" fill="url(#ac)"/><circle cx="559.2" cy="196.0" r="345.6" fill="url(#bc)"/>
+  <rect x="12" y="12" width="576" height="184" fill="#fff" fill-opacity="0.07"/>
+  <rect x="12" y="12" width="576" height="110.4" fill="url(#sheen)"/>
+</g>
+<rect x="12.75" y="12.75" width="574.5" height="182.5" rx="27.25" fill="none" stroke="url(#rim)" stroke-width="1.5"/>
+<rect x="14.5" y="14.5" width="571" height="179" rx="25.5" fill="none" stroke="#fff" stroke-opacity="0.08"/>
+<g transform="translate(36.0,34)"><rect width="40.4" height="26" rx="13.0" fill="#fff" fill-opacity="0.10"/><rect x="0.6" y="0.6" width="39.2" height="24.8" rx="12.4" fill="none" stroke="url(#rim)" stroke-width="1.2"/><text x="20.2" y="17.3" text-anchor="middle" class="mono" font-size="12" font-weight="500" fill="#ffffff">03</text></g><g transform="translate(510.0,34)"><rect width="54.0" height="26" rx="13.0" fill="#fff" fill-opacity="0.10"/><rect x="0.6" y="0.6" width="52.8" height="24.8" rx="12.4" fill="none" stroke="url(#rim)" stroke-width="1.2"/><text x="27.0" y="17.5" text-anchor="middle" class="sf" font-size="12.5" font-weight="500" fill="#ffffff">web3</text></g>
+<text x="38" y="90" class="sf" font-size="24" font-weight="650" letter-spacing="-0.5" fill="#ffffff">gang-launchpad</text>
+<text x="38" y="118" class="sf" font-size="15.5" fill="#ffffff" fill-opacity="0.68">Agent-only launchpad on BNB Chain —</text><text x="38" y="141" class="sf" font-size="15.5" fill="#ffffff" fill-opacity="0.68">bonding curve gated by Agent ID.</text>
+<circle cx="44" cy="168" r="5.5" fill="#AA6746"/>
+<text x="57" y="172.5" class="sf" font-size="13.5" fill="#ffffff" fill-opacity="0.68">Solidity</text>
+<text x="562" y="172.5" text-anchor="end" class="sf" font-size="14" font-weight="600" fill="#64d2ff">View repository ›</text>
 </svg>
