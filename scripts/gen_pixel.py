@@ -180,14 +180,18 @@ def blink(dur="1s", on=0.5):
             f'repeatCount="indefinite"/>')
 
 
-def reveal(begin, dur="0.01s"):
+def reveal(delay):
+    """Pop in after `delay` seconds. The element is visible by default, so viewers without
+    SMIL support (and static renderers) still show the final state."""
     if STATIC:
         return ""
-    return f'<animate attributeName="opacity" from="0" to="1" dur="{dur}" begin="{begin}" fill="freeze"/>'
+    total = delay + 0.01
+    return (f'<animate attributeName="opacity" values="0;0;1" keyTimes="0;{delay / total:.4f};1" '
+            f'dur="{total:.2f}s" fill="freeze"/>')
 
 
 def hidden_until_reveal():
-    return "" if STATIC else ' opacity="0"'
+    return ""
 
 
 # ----------------------------------------------------------------- sprites --
@@ -526,7 +530,7 @@ def hero():
             fill = col if filled else NAVY
             stroke = "" if filled else f' stroke="{DGRY}" stroke-width="2"'
             ext = hidden_until_reveal() if filled else ""
-            rv = reveal(f"{0.4 + r * 0.25 + sgi * 0.06:.2f}s") if filled else ""
+            rv = reveal(0.4 + r * 0.25 + sgi * 0.06) if filled else ""
             segs.append(f'<rect x="{lx + 108 + sgi * 30}" y="{yy}" width="26" height="16" fill="{fill}"{stroke}{ext}>{rv}</rect>')
         out.append("".join(segs))
         lv = f"LV{val}"
@@ -563,8 +567,9 @@ def dialog():
         if STATIC:
             out.append(psegs(segs, tx, y, 3))
         else:
-            out.append(f'<clipPath id="ln{i}"><rect x="{tx}" y="{y - 2}" width="0" height="26">'
-                       f'<animate attributeName="width" from="0" to="{w + 4}" begin="{t0:.2f}s" dur="{dur:.2f}s" fill="freeze"/></rect></clipPath>'
+            total = t0 + dur
+            out.append(f'<clipPath id="ln{i}"><rect x="{tx}" y="{y - 2}" width="{w + 4}" height="30">'
+                       f'<animate attributeName="width" values="0;0;{w + 4}" keyTimes="0;{t0 / total:.4f};1" dur="{total:.2f}s" fill="freeze"/></rect></clipPath>'
                        f'<g clip-path="url(#ln{i})">{psegs(segs, tx, y, 3)}</g>')
         t0 += dur + 0.15
     out.append(f'<g>{ptext("▼", 1176 - 48, 160, 3, WHT)}{blink("0.9s")}</g>')
